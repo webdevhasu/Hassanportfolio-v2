@@ -79,6 +79,15 @@ canvas{display:block;touch-action:none}
   box-shadow:0 8px 24px rgba(0,0,0,0.45);
 }
 
+#cityLoader{position:fixed;inset:0;z-index:100;display:grid;place-items:center;background:radial-gradient(circle at 50% 35%,#163b34 0%,#071312 48%,#030708 100%);color:#f0fdf4;transition:opacity .45s ease,visibility .45s ease}
+#cityLoader.done{opacity:0;visibility:hidden;pointer-events:none}
+.loader-card{width:min(390px,calc(100vw - 40px));text-align:center;padding:28px 24px;border:1px solid rgba(167,243,208,.2);border-radius:24px;background:rgba(6,28,24,.72);box-shadow:0 24px 80px rgba(0,0,0,.35);backdrop-filter:blur(14px)}
+.loader-mark{width:54px;height:54px;margin:0 auto 16px;display:grid;place-items:center;border-radius:16px;background:linear-gradient(135deg,#10b981,#047857);font-size:26px;font-weight:900;box-shadow:0 12px 28px rgba(16,185,129,.28)}
+.loader-title{margin:0;font-size:24px;letter-spacing:-.03em}.loader-status{margin:8px 0 18px;color:rgba(236,253,245,.7);font-size:13px}
+.loader-track{height:10px;overflow:hidden;border-radius:99px;background:rgba(255,255,255,.12);box-shadow:inset 0 1px 3px rgba(0,0,0,.3)}
+#loaderBar{width:0%;height:100%;border-radius:inherit;background:linear-gradient(90deg,#059669,#34d399);transition:width .2s ease}
+.loader-percent{margin-top:10px;font-size:13px;font-weight:700;color:#a7f3d0}
+
 #joy{
   position:fixed;left:18px;bottom:calc(22px + env(safe-area-inset-bottom,0px));
   width:108px;height:108px;border-radius:50%;
@@ -175,6 +184,7 @@ body.ui-hidden #uiToggleBtn:hover{opacity:1}
 </style>
 </head>
 <body>
+<div id="cityLoader" role="status" aria-live="polite"><div class="loader-card"><div class="loader-mark">HC</div><h1 class="loader-title">Hustle City</h1><p class="loader-status" id="loaderStatus">3D city tayyar ho rahi hai...</p><div class="loader-track"><div id="loaderBar"></div></div><div class="loader-percent" id="loaderPercent">0%</div></div></div>
 <button id="uiToggleBtn" title="UI Hide/Show (Ctrl+H)">👁 Hide UI (Ctrl+H)</button>
 <div id="ui" class="collapsed">
   <h1 id="cityTitle">Hustle City <span class="badge" id="timeBadge">Din</span></h1>
@@ -239,6 +249,12 @@ body.ui-hidden #uiToggleBtn:hover{opacity:1}
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
 <script>
+const cityLoader=document.getElementById('cityLoader'),loaderBar=document.getElementById('loaderBar'),loaderPercent=document.getElementById('loaderPercent'),loaderStatus=document.getElementById('loaderStatus');
+let loaderProgress=0;
+function setLoaderProgress(value,status){loaderProgress=Math.max(loaderProgress,Math.min(100,value));loaderBar.style.width=loaderProgress+'%';loaderPercent.textContent=Math.round(loaderProgress)+'%';if(status)loaderStatus.textContent=status;}
+setLoaderProgress(12,'3D engine load ho raha hai...');
+const loaderTimer=setInterval(()=>{if(loaderProgress<92){const next=loaderProgress<45?loaderProgress+7:loaderProgress+2;setLoaderProgress(next,next<45?'City textures tayyar ho rahe hain...':next<75?'Buildings aur plots load ho rahe hain...':'Lighting aur controls set ho rahe hain...');}},180);
+window.addEventListener('load',()=>{clearInterval(loaderTimer);setLoaderProgress(100,'City ready — explore karein!');setTimeout(()=>cityLoader.classList.add('done'),350);});
 const R=(a,b)=>a+Math.random()*(b-a), P=a=>a[Math.floor(Math.random()*a.length)];
 // ---- GAME SETTINGS (yahan se balance badlo) ----
 const CFG={PLOT_PRICE:25,LAPS:3,STAKES:[5,10,25,50],BOT_SPEED:31};
