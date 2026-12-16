@@ -254,7 +254,11 @@ let loaderProgress=0;
 function setLoaderProgress(value,status){loaderProgress=Math.max(loaderProgress,Math.min(100,value));loaderBar.style.width=loaderProgress+'%';loaderPercent.textContent=Math.round(loaderProgress)+'%';if(status)loaderStatus.textContent=status;}
 setLoaderProgress(12,'3D engine load ho raha hai...');
 const loaderTimer=setInterval(()=>{if(loaderProgress<92){const next=loaderProgress<45?loaderProgress+7:loaderProgress+2;setLoaderProgress(next,next<45?'City textures tayyar ho rahe hain...':next<75?'Buildings aur plots load ho rahe hain...':'Lighting aur controls set ho rahe hain...');}},180);
-window.addEventListener('load',()=>{clearInterval(loaderTimer);setLoaderProgress(100,'City ready — explore karein!');setTimeout(()=>cityLoader.classList.add('done'),350);});
+let loaderFinished=false;
+function finishCityLoader(){if(loaderFinished)return;loaderFinished=true;clearInterval(loaderTimer);setLoaderProgress(100,'City ready — explore karein!');setTimeout(()=>cityLoader.classList.add('done'),350);}
+window.addEventListener('load',finishCityLoader);
+document.addEventListener('DOMContentLoaded',()=>setTimeout(finishCityLoader,1200),{once:true});
+setTimeout(finishCityLoader,8000);
 const R=(a,b)=>a+Math.random()*(b-a), P=a=>a[Math.floor(Math.random()*a.length)];
 // ---- GAME SETTINGS (yahan se balance badlo) ----
 const CFG={PLOT_PRICE:25,LAPS:3,STAKES:[5,10,25,50],BOT_SPEED:31};
