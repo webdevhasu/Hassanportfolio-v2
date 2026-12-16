@@ -647,7 +647,7 @@ function genericSignTex(info){
   g.fillStyle=info.bg;g.fillRect(0,0,512,128);
   g.strokeStyle=info.accent;g.lineWidth=6;g.strokeRect(4,4,504,120);
   g.textAlign='center';g.textBaseline='middle';
-  g.fillStyle='#ffffff';g.font='bold 42px Arial,sans-serif';
+  g.fillStyle='#ffffff';g.font=`bold ${Math.max(24,Math.min(42,420/info.title.length))}px Arial,sans-serif`;
   g.fillText(info.title,256,50);
   g.fillStyle=info.accent;g.font='600 20px Arial,sans-serif';
   g.fillText(info.sub,256,92);
@@ -673,8 +673,8 @@ function genericDoorTex(info){
   return doorCache[info.title]=new THREE.CanvasTexture(c);
 }
 
-function addBuildingEntrances(x,z,w,d,h,isHassan){
-  const info=isHassan?{title:'HASSAN (founder)',sub:'webdevhassan.vercel.app',bg:'#0f172a',accent:'#f59e0b',isHassan:true}:(window.__bInfo||genericNames[gi++%genericNames.length]);
+function addBuildingEntrances(x,z,w,d,h,isHassan,buildingInfo=null){
+  const info=isHassan?{title:'HASSAN (founder)',sub:'webdevhassan.vercel.app',bg:'#0f172a',accent:'#f59e0b',isHassan:true}:(buildingInfo||genericNames[gi++%genericNames.length]);
   const frameMat=new THREE.MeshStandardMaterial({color:0x1e293b,roughness:0.4,metalness:0.7});
   const canopyMat=new THREE.MeshStandardMaterial({color:isHassan?0x78350f:0x1e293b,roughness:0.35,metalness:0.6});
   const dmat=new THREE.MeshStandardMaterial({color:0x334155,roughness:0.3,metalness:0.5});
@@ -718,7 +718,7 @@ const wallTints=[0xffffff,0xf4e4c8,0xd7e6f5,0xe5e0d8,0xd9d2e9,0xcfe3d8];
 const roofMat=new THREE.MeshStandardMaterial({color:0x475569,roughness:0.85});
 const hvacMat=new THREE.MeshStandardMaterial({color:0x94a3b8,roughness:0.5,metalness:0.4});
 
-function building(x,z,w,d,h,isHassan=false){
+function building(x,z,w,d,h,isHassan=false,buildingInfo=null){
   const fPair=isHassan?facadeCache[0]:P(facadeCache);
   const cTex=fPair.map.clone(), eTex=fPair.emissiveMap.clone();
   const repX=Math.max(1,Math.round(Math.max(w,d)/5)), repY=Math.max(1,Math.round(h/5));
@@ -769,7 +769,7 @@ function building(x,z,w,d,h,isHassan=false){
     hvac.castShadow=true;scene.add(hvac);
   }
 
-  addBuildingEntrances(x,z,w,d,h,isHassan);
+  addBuildingEntrances(x,z,w,d,h,isHassan,buildingInfo);
 }
 
 // --- FOR-SALE PLOTS ---
@@ -904,6 +904,12 @@ const fountainDrops=[];
 
 const builtKeys=new Set(['-14,-14']);
 let plotNum=1;
+const namedBuildings={
+  '-42,-42':{title:'RAJA HAFIZ TALAL',sub:'Signature Business Center',bg:'#172554',accent:'#60a5fa'},
+  '-42,42':{title:'HK SOFTWARE',sub:'Technology & Digital Studio',bg:'#06281e',accent:'#34d399'},
+  '42,-42':{title:'ATHO SERVICES',sub:'Professional Services Hub',bg:'#2c1810',accent:'#fb923c'},
+  '42,42':{title:'EMATRIX ECOM AGENCY',sub:'Ecommerce Growth Center',bg:'#31102f',accent:'#f472b6'}
+};
 
 for(const cx of centers)for(const cz of centers){
   const s=new THREE.Mesh(new THREE.BoxGeometry(20,0.24,20),sidewalkMat);
@@ -936,6 +942,10 @@ for(const cx of centers)for(const cz of centers){
     [[-7.8,-5.5],[-7.8,5.5],[7.8,-5.5],[7.8,5.5]].forEach(q=>tree(cx+q[0],cz+q[1],0.9));
     flowerPlanter(cx-4.5,cz+8.8);flowerPlanter(cx+4.5,cz+8.8);
     flowerPlanter(cx-4.5,cz-8.8);flowerPlanter(cx+4.5,cz-8.8);
+  } else if(namedBuildings[key]){
+    const info=namedBuildings[key];
+    const heights={'-42,-42':24,'-42,42':28,'42,-42':22,'42,42':26};
+    building(cx,cz,14.5,14.5,heights[key],false,info);
   } else {
     createPlot(cx,cz,plotNum++);
     flowerPlanter(cx-5.2,cz+9.1);
