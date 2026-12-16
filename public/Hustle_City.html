@@ -108,7 +108,7 @@ canvas{display:block;touch-action:none}
 #ui.collapsed #plotHud{display:none}
 #ui #takeoverHud{font-size:11px;margin-top:3px;color:#fde68a;font-weight:600}
 #ui.collapsed #takeoverHud{display:none}
-#wantedHud{font-size:13px;font-weight:900;letter-spacing:2px;margin-top:4px;color:#64748b;text-shadow:0 1px 6px rgba(0,0,0,.6)}
+#wantedHud{display:none!important}
 #wantedHud.hot{color:#fde047;animation:wblink .6s ease-in-out infinite alternate}
 @keyframes wblink{from{color:#ef4444}to{color:#60a5fa}}
 #punchBtn{position:fixed;right:calc(18px + env(safe-area-inset-right,0px));bottom:calc(146px + env(safe-area-inset-bottom,0px));width:54px;height:54px;border-radius:50%;border:1.5px solid rgba(248,113,113,.65);background:rgba(127,29,29,.82);color:#fff;font-size:22px;display:none;align-items:center;justify-content:center;cursor:pointer;z-index:20;box-shadow:0 6px 20px rgba(0,0,0,.45);backdrop-filter:blur(8px)}
@@ -190,7 +190,6 @@ body.ui-hidden #uiToggleBtn:hover{opacity:1}
   <h1 id="cityTitle">Hustle City <span class="badge" id="timeBadge">Din</span></h1>
   <p id="hint"></p>
   <p id="plotHud"></p>
-  <p id="wantedHud">☆☆☆☆☆</p>
 </div>
 <div id="minimapWrap"><canvas id="minimap" width="200" height="200"></canvas></div>
 <div id="controls">
@@ -920,22 +919,18 @@ for(const cx of centers)for(const cz of centers){
       fountainDrops.push({m:dr,cx,cz,ph:Math.random()*Math.PI*2,ang:(i/24)*Math.PI*2,r:R(0.6,2.2)});
     }
     boxes.push({x:cx,z:cz,w:7.2,d:7.2});
-    [[-5.5,-5.5],[5.5,-5.5],[-5.5,5.5],[5.5,5.5],[0,-7.5],[0,7.5],[-7.5,0],[7.5,0]].forEach(q=>tree(cx+q[0],cz+q[1],1.15));
+    [[-5.5,-5.5],[5.5,-5.5],[-5.5,5.5],[5.5,5.5]].forEach(q=>tree(cx+q[0],cz+q[1],1.05));
     bench(cx,cz-5.5,0);bench(cx,cz+5.5,Math.PI);
     bench(cx-5.5,cz,Math.PI/2);bench(cx+5.5,cz,-Math.PI/2);
     [[-3.2,-7.6],[3.2,-7.6],[-3.2,7.6],[3.2,7.6]].forEach(q=>flowerPlanter(cx+q[0],cz+q[1]));
   } else if(key==='-14,-14'){
     // HASSAN HQ FLAGSHIP BUILDING
     building(cx,cz,14.5,14.5,32,true);
-    [[-9.1,-5.5],[-9.1,5.5],[9.1,-5.5],[9.1,5.5]].forEach(q=>tree(cx+q[0],cz+q[1],1.05));
+    [[-7.8,-5.5],[-7.8,5.5],[7.8,-5.5],[7.8,5.5]].forEach(q=>tree(cx+q[0],cz+q[1],0.9));
     flowerPlanter(cx-4.5,cz+8.8);flowerPlanter(cx+4.5,cz+8.8);
     flowerPlanter(cx-4.5,cz-8.8);flowerPlanter(cx+4.5,cz-8.8);
   } else {
     createPlot(cx,cz,plotNum++);
-    // Extra greenery around every empty plot!
-    tree(cx-9.0,cz-6.0,R(0.9,1.15));
-    tree(cx+9.0,cz+6.0,R(0.9,1.15));
-    tree(cx+P([-9.0,9.0]),cz+P([-2.0,2.0]),R(0.85,1.05));
     flowerPlanter(cx-5.2,cz+9.1);
     flowerPlanter(cx+5.2,cz-9.1);
   }
@@ -1739,7 +1734,7 @@ function applyAtmosphere(k){
   sun.color.copy(daySunCol).lerp(sunsetCol,sw).lerp(nightSunCol,k);
   fillLight.intensity=0.3-k*0.2;
   sunDisc.visible=k<0.55&&rainMix<0.5;moonDisc.visible=k>0.45&&rainMix<0.5;
-  starMat.opacity=Math.max(0,k*1.4-0.4)*(1-rainMix);
+  starMat.opacity=0;
   cloudMat.color.copy(dayCloudCol).lerp(nightCloudCol,k).lerp(rainFogCol,rainMix*0.6);
   cloudMat.opacity=0.92-k*0.32;
   bMats.forEach(m=>{m.emissive.setHex(0xffffff);m.emissiveIntensity=k*0.95;});
@@ -2128,7 +2123,7 @@ function spawnAI(){
   c.curV=c.v;scene.add(g);cars.push(c);
 }
 function nearestCar(){
-  let best=null,bd=4.2;
+  let best=null,bd=5.5;
   for(const c of cars.concat(freeCars)){
     const d=Math.hypot(c.g.position.x-player.position.x,c.g.position.z-player.position.z);
     if(d<bd){bd=d;best=c;}
