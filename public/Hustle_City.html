@@ -828,10 +828,17 @@ function createPlot(cx,cz,num){
 // --- TREES, BENCHES & LAMPS ---
 const trunkMat=new THREE.MeshStandardMaterial({color:0x6e472b,roughness:0.95});
 const leafMats=[0x2d7a3a,0x3a8f46,0x4ea352,0x246b32].map(c=>new THREE.MeshStandardMaterial({color:c,roughness:0.85}));
+let customCarTemplate=null,customTreeTemplate=null;
+const treeGroups=[];
 
 function tree(x,z,scale=1){
   const g=new THREE.Group();
   boxes.push({x,z,w:0.8*scale,d:0.8*scale});
+  if(customTreeTemplate){
+    const model=customTreeTemplate.clone(true);
+    model.scale.multiplyScalar(scale);
+    g.add(model);g.position.set(x,0.24,z);scene.add(g);treeGroups.push(g);return;
+  }
   const t=new THREE.Mesh(new THREE.CylinderGeometry(0.22*scale,0.34*scale,2.1*scale,7),trunkMat);
   t.position.y=1.05*scale;t.castShadow=true;g.add(t);
   const lm=P(leafMats);
@@ -841,7 +848,7 @@ function tree(x,z,scale=1){
   c2.position.set(0.5*scale,3.4*scale,0.3*scale);c2.castShadow=true;g.add(c2);
   const c3=new THREE.Mesh(new THREE.DodecahedronGeometry(0.95*scale,1),lm);
   c3.position.set(-0.5*scale,3.2*scale,-0.35*scale);c3.castShadow=true;g.add(c3);
-  g.position.set(x,0.24,z);scene.add(g);
+  g.position.set(x,0.24,z);scene.add(g);treeGroups.push(g);
 }
 
 function bench(x,z,ry){
@@ -1159,6 +1166,7 @@ const headLightSprites=[], tailLightSprites=[];
 
 function makeCar(){
   const g=new THREE.Group();
+  if(customCarTemplate){g.add(customCarTemplate.clone(true));return g;}
   const bodyMat=new THREE.MeshStandardMaterial({color:P(carColors),roughness:0.25,metalness:0.65});
   const body=new THREE.Mesh(new THREE.BoxGeometry(2.05,0.68,4.35),bodyMat);
   body.position.y=0.66;body.castShadow=true;body.receiveShadow=true;g.add(body);
@@ -1187,6 +1195,35 @@ function makeCar(){
   });
   return g;
 }
+
+function prepareCityAsset(gltf,targetSize){
+  const model=gltf.scene||gltf;
+  model.updateMatrixWorld(true);
+  const box=new THREE.Box3().setFromObject(model),size=box.getSize(new THREE.Vector3());
+  const largest=Math.max(size.x,size.y,size.z)||1;
+  model.scale.setScalar(targetSize/largest);
+  model.updateMatrixWorld(true);
+  const fitted=new THREE.Box3().setFromObject(model);
+  model.position.y-=fitted.min.y;
+  return model;
+}
+function copyAssetIntoGroup(group,template){
+  while(group.children.length)group.remove(group.children[0]);
+  group.add(template.clone(true));
+}
+function loadCityAssets(){
+  if(typeof THREE.GLTFLoader==='undefined')return;
+  const loader=new THREE.GLTFLoader();
+  loader.load('/stylized_car.glb',gltf=>{
+    customCarTemplate=prepareCityAsset(gltf,4.8);
+    cars.concat(freeCars).forEach(c=>copyAssetIntoGroup(c.g,customCarTemplate));
+  },undefined,err=>console.warn('Custom car model could not load; using fallback.',err));
+  loader.load('/tropical_coconut_palm_3d_model_free.glb',gltf=>{
+    customTreeTemplate=prepareCityAsset(gltf,5.5);
+    treeGroups.forEach(g=>copyAssetIntoGroup(g,customTreeTemplate));
+  },undefined,err=>console.warn('Custom tree model could not load; using fallback.',err));
+}
+loadCityAssets();
 
 for(let i=0;i<18;i++){
   const g=makeCar(), k=Math.floor(R(-2,3)), d=Math.random()<0.5?1:-1, axis=Math.random()<0.5?'x':'z';
