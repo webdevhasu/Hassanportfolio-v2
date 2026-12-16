@@ -1235,14 +1235,23 @@ function copyAssetIntoGroup(group,template){
 function loadCityAssets(){
   if(typeof THREE.GLTFLoader==='undefined')return;
   const loader=new THREE.GLTFLoader();
-  loader.load('/stylized_car.glb',gltf=>{
+  const parseAsset=(name,onReady)=>{
+    fetch(new URL(name,document.baseURI).href)
+      .then(r=>{if(!r.ok)throw new Error(name+' returned '+r.status);return r.arrayBuffer();})
+      .then(buffer=>loader.parse(buffer,'',onReady,err=>console.warn('Could not parse '+name,err)))
+      .catch(err=>console.warn('Could not load '+name+'; using fallback.',err));
+  };
+  parseAsset('stylized_car.glb',gltf=>{
+    const raw=gltf.scene||gltf;
+    const rawBox=new THREE.Box3().setFromObject(raw),rawSize=rawBox.getSize(new THREE.Vector3());
+    if(rawSize.y<Math.max(rawSize.x,rawSize.z)*0.12){console.warn('Car GLB is flat; keeping procedural cars.');return;}
     customCarTemplate=prepareCityAsset(gltf,4.8);
     cars.concat(freeCars).forEach(c=>copyAssetIntoGroup(c.g,customCarTemplate));
-  },undefined,err=>console.warn('Custom car model could not load; using fallback.',err));
-  loader.load('/tropical_coconut_palm_3d_model_free.glb',gltf=>{
+  });
+  parseAsset('tropical_coconut_palm_3d_model_free.glb',gltf=>{
     customTreeTemplate=prepareCityAsset(gltf,5.5);
     treeGroups.forEach(g=>copyAssetIntoGroup(g,customTreeTemplate));
-  },undefined,err=>console.warn('Custom tree model could not load; using fallback.',err));
+  });
 }
 loadCityAssets();
 
