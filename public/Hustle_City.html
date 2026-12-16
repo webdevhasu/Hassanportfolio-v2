@@ -1166,7 +1166,7 @@ const headLightSprites=[], tailLightSprites=[];
 
 function makeCar(){
   const g=new THREE.Group();
-  if(customCarTemplate){g.add(customCarTemplate.clone(true));return g;}
+  if(customCarTemplate){g.add(cloneCustomCar());return g;}
   const bodyMat=new THREE.MeshStandardMaterial({color:P(carColors),roughness:0.25,metalness:0.65});
   const body=new THREE.Mesh(new THREE.BoxGeometry(2.05,0.68,4.35),bodyMat);
   body.position.y=0.66;body.castShadow=true;body.receiveShadow=true;g.add(body);
@@ -1207,9 +1207,30 @@ function prepareCityAsset(gltf,targetSize){
   model.position.y-=fitted.min.y;
   return model;
 }
+function cloneCustomCar(){
+  const model=customCarTemplate.clone(true);
+  model.traverse(o=>{
+    if(!o.isMesh||!o.material)return;
+    const materials=Array.isArray(o.material)?o.material:[o.material];
+    const nextMaterials=materials.map(mat=>{
+      const m=mat.clone();
+      const c=m.color;
+      const brightness=c?(c.r+c.g+c.b)/3:0;
+      if(!c||brightness<0.08){
+        m.color.set(0x2563eb);
+        m.map=null;
+        m.emissive&&m.emissive.set(0x000000);
+      }
+      m.roughness=0.34;m.metalness=0.18;m.needsUpdate=true;
+      return m;
+    });
+    o.material=Array.isArray(o.material)?nextMaterials:nextMaterials[0];
+  });
+  return model;
+}
 function copyAssetIntoGroup(group,template){
   while(group.children.length)group.remove(group.children[0]);
-  group.add(template.clone(true));
+  group.add(template===customCarTemplate?cloneCustomCar():template.clone(true));
 }
 function loadCityAssets(){
   if(typeof THREE.GLTFLoader==='undefined')return;
