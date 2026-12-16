@@ -94,6 +94,7 @@ const WHATSAPP_URL =
 const NAV_LINKS = [
   { label: "Services", href: "#services" },
   { label: "Projects", href: "#projects" },
+  { label: "Hustle City", href: "#hustle-city" },
   { label: "Reviews", href: "#reviews" },
   { label: "Pricing", href: "#pricing" },
   { label: "Contact", href: "#contact" },
@@ -1013,6 +1014,57 @@ function Projects() {
           title="Recent Work"
           subtitle="Real projects for real businesses — each one live and working today."
         />
+        <Reveal className="mt-14" delay={80}>
+          <div
+            id="hustle-city"
+            className="group relative overflow-hidden rounded-3xl border border-emerald-400/30 bg-[radial-gradient(circle_at_85%_15%,rgba(16,185,129,0.24),transparent_34%),linear-gradient(135deg,#071b18,#0f2f28_52%,#11243b)] p-6 text-white shadow-[0_24px_70px_-28px_rgba(5,150,105,0.65)] sm:p-10"
+          >
+            <div className="pointer-events-none absolute -right-16 -top-20 size-64 rounded-full bg-emerald-400/10 blur-3xl transition-transform duration-500 group-hover:scale-125" />
+            <div className="relative grid items-center gap-8 lg:grid-cols-[1fr_auto]">
+              <div className="max-w-2xl">
+                <div className="mb-5 inline-flex items-center gap-2 rounded-full border border-emerald-300/25 bg-emerald-300/10 px-3 py-1.5 text-xs font-semibold uppercase tracking-[0.18em] text-emerald-200">
+                  <Building2 className="size-4" />
+                  Interactive 3D Experience
+                </div>
+                <h3 className="text-3xl font-bold tracking-tight sm:text-4xl">
+                  Hustle City — Apna plot dhoondhein
+                </h3>
+                <p className="mt-4 max-w-xl text-base leading-relaxed text-emerald-50/75 sm:text-lg">
+                  Ek realistic 3D city experience jahan visitors apna plot explore
+                  kar sakte hain. Instagram videos ke viewers ko seedha yahan bhejein
+                  aur unhein apni city asani se dikhayein.
+                </p>
+                <div className="mt-7 flex flex-wrap gap-3">
+                  <a
+                    href="/Hustle_City.html"
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-flex items-center gap-2 rounded-xl bg-emerald-500 px-5 py-3 text-sm font-bold text-white shadow-lg shadow-emerald-950/30 transition-all hover:-translate-y-0.5 hover:bg-emerald-400"
+                  >
+                    Explore Hustle City
+                    <ArrowUpRight className="size-4" />
+                  </a>
+                  <a
+                    href="https://wa.me/923474054450?text=Hi%20Hassan!%20I%20saw%20Hustle%20City%20and%20I%20want%20to%20ask%20about%20a%20plot."
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-flex items-center gap-2 rounded-xl border border-white/20 px-5 py-3 text-sm font-semibold text-white transition-colors hover:border-emerald-300/60 hover:bg-white/10"
+                  >
+                    Ask About a Plot
+                    <MessageCircle className="size-4" />
+                  </a>
+                </div>
+              </div>
+              <div className="relative hidden min-w-[230px] place-items-center lg:grid">
+                <div className="grid size-44 place-items-center rounded-full border border-emerald-300/25 bg-emerald-300/10 shadow-[0_0_80px_rgba(16,185,129,0.18)]">
+                  <div className="grid size-28 place-items-center rounded-full border border-emerald-200/20 bg-emerald-400/15">
+                    <Building2 className="size-14 text-emerald-200" strokeWidth={1.25} />
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </Reveal>
         <div className="mt-14 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
           {PROJECTS.map((project, i) => (
             <Reveal key={project.name} delay={i * 100}>
