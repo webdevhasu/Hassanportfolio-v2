@@ -1251,7 +1251,7 @@ function loadCityAssets(){
       .then(buffer=>loader.parse(buffer,'',onReady,err=>console.warn('Could not parse '+name,err)))
       .catch(err=>console.warn('Could not load '+name+'; using fallback.',err));
   };
-  parseAsset('stylized_car.glb',gltf=>{
+  parseAsset('car.glb',gltf=>{
     const raw=gltf.scene||gltf;
     const rawBox=new THREE.Box3().setFromObject(raw),rawSize=rawBox.getSize(new THREE.Vector3());
     if(rawSize.y<Math.max(rawSize.x,rawSize.z)*0.12){console.warn('Car GLB is flat; keeping procedural cars.');return;}
